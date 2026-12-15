@@ -7,8 +7,8 @@ Does assigning each warehouse task to its fastest robot also finish the whole wo
 | Step | Work package | Repository contents |
 | --- | --- | --- |
 | 01 | [Basic scheduling simulator](phase-1/01-basic-scheduling-simulator/) | 2 task allocation examples |
-| 02 | [Traditional scheduling and mathematical optimisation](phase-1/02-traditional-scheduling-and-optimisation/) | 6 scripts for baselines and optimisation |
-| 03 | [Virtual factory simulation](phase-1/03-virtual-factory-simulation/) | Planned |
+| 02 | [Traditional scheduling and mathematical optimisation](phase-1/02-traditional-scheduling-and-optimisation/) | 6 scripts and [多机器人任务分配与 Makespan 优化](phase-1/02-traditional-scheduling-and-optimisation/Project_A_Task_Allocation_Notes_v2.md) (Chinese) |
+| 03 | [Virtual factory simulation](phase-1/03-virtual-factory-simulation/) | [随机多机器人任务执行仿真](phase-1/03-virtual-factory-simulation/Project_A_Step3_Learning_Notes.md) (Chinese). The companion file `simulation_model.py` is not included. |
 | 04 | [Machine learning dataset generation](phase-1/04-ml-dataset-generation/) | Planned |
 | 05 | [Task duration prediction](phase-1/05-task-duration-prediction/) | Planned |
 | 06 | [Prediction model evaluation](phase-1/06-prediction-model-evaluation/) | Planned |
