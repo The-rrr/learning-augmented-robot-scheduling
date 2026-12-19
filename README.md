@@ -1,6 +1,16 @@
 # Multi-Robot Task Scheduling
 
-Does assigning each warehouse task to its fastest robot also finish the whole workload fastest? This Python project starts with two robots and four simulated tasks. It uses an exhaustive solver to check the simple assignment rule and includes a separate comparison of five methods on a shared processing-time table.
+How quickly can a team finish eight tasks if the fastest robot for each task already has a queue? I built a Python simulator to compare five scheduling methods on the same robot teams and workloads. Each method assigns tasks using estimated durations. The simulator then samples execution times and measures when the last robot finishes.
+
+[Run the simulator](phase-1/03-virtual-factory-simulation/README.md) · [Python source](phase-1/03-virtual-factory-simulation/Project_A_Step3_%E7%AC%AC%E4%B8%89%E6%AD%A5%E5%AE%8C%E6%95%B4%E7%A8%8B%E5%BA%8F.py) · [Results by scenario](phase-1/03-virtual-factory-simulation/example/summary.csv) · [中文学习笔记](phase-1/03-virtual-factory-simulation/Project_A_Step3_Learning_Notes.md)
+
+## What happens when task durations vary?
+
+In the default experiment, three robots share eight tasks. Each of ten generated workloads is evaluated under five timing scenarios with five methods, giving **250 simulated runs**. In the scenario where variability depends on the robot and task, the mean time to finish all eight tasks was **202.52 s** for both exhaustive search and CP-SAT, compared with **355.11 s** for the fastest-per-task rule. The latter ignores work already queued on each robot.
+
+![Three robots execute eight tasks in parallel. R3 finishes last at about 202 seconds.](phase-1/03-virtual-factory-simulation/example/gantt_optimizer.png)
+
+*One CP-SAT schedule from the first workload in `medium_hetero`. Each row shows one robot. The right edge of the last bar gives the team's completion time for this run.*
 
 ## Phase 1 roadmap
 
@@ -8,7 +18,7 @@ Does assigning each warehouse task to its fastest robot also finish the whole wo
 | --- | --- | --- |
 | 01 | [Basic scheduling simulator](phase-1/01-basic-scheduling-simulator/) | 2 task allocation examples |
 | 02 | [Traditional scheduling and mathematical optimisation](phase-1/02-traditional-scheduling-and-optimisation/) | 6 scripts and [多机器人任务分配与 Makespan 优化](phase-1/02-traditional-scheduling-and-optimisation/Project_A_Task_Allocation_Notes_v2.md) (Chinese) |
-| 03 | [Virtual factory simulation](phase-1/03-virtual-factory-simulation/) | [随机多机器人任务执行仿真](phase-1/03-virtual-factory-simulation/Project_A_Step3_Learning_Notes.md) (Chinese). The companion file `simulation_model.py` is not included. |
+| 03 | [Virtual factory simulation](phase-1/03-virtual-factory-simulation/) | [Runnable simulator](phase-1/03-virtual-factory-simulation/Project_A_Step3_%E7%AC%AC%E4%B8%89%E6%AD%A5%E5%AE%8C%E6%95%B4%E7%A8%8B%E5%BA%8F.py), [25 comparisons](phase-1/03-virtual-factory-simulation/example/summary.csv) and [Chinese notes](phase-1/03-virtual-factory-simulation/Project_A_Step3_Learning_Notes.md) |
 | 04 | [Machine learning dataset generation](phase-1/04-ml-dataset-generation/) | Planned |
 | 05 | [Task duration prediction](phase-1/05-task-duration-prediction/) | Planned |
 | 06 | [Prediction model evaluation](phase-1/06-prediction-model-evaluation/) | Planned |
@@ -76,4 +86,6 @@ Tested with Python 3.12 and OR-Tools 9.15. Each script prints its task assignmen
 
 The examples assume all tasks are available at the start. The capability-aware fixture models one-way travel time and records item count separately from duration. The introductory exhaustive solver enumerates assignments for that fixture. The capability-aware script defines an availability flag, and applying it is a next step. The five-method example uses fixed processing times and allows either robot to take any task.
 
-Next, apply availability filtering, report infeasible tasks, and run the **earliest-finish** baseline alongside fastest-per-task and exhaustive search on the capability-aware fixtures.
+Step 03 models capability constraints and uncertain durations. All tasks arrive at time zero. Its greedy rule picks the fastest eligible robot for each task, while the Step 02 earliest-finish rule also considers the queue.
+
+The next milestone is to turn the execution logs into a dataset for task-duration prediction. Availability filtering and an earliest-finish comparison on the capability-aware fixtures remain open extensions.
