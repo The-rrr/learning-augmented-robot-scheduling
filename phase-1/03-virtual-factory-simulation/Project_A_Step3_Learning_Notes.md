@@ -7,7 +7,9 @@ tags: [ProjectA, Python, Robotics, Simulation, OperationsResearch]
 
 > **学习目标：** 从已经会写任务分配算法，进阶到能够独立构建一个可复现、可验证、可以比较不同调度算法的实验环境。
 >
-> **配套代码：** `simulation_model.py`（上一版 Project A Step 3 Model）。本笔记的函数名称、概率模型、实验设置均按该文件整理；教学小程序有意简化，便于独立重写。时间单位统一为秒。
+> **当前程序**　打开[第三步完整程序](Project_A_Step3_%E7%AC%AC%E4%B8%89%E6%AD%A5%E5%AE%8C%E6%95%B4%E7%A8%8B%E5%BA%8F.py)，按[运行指南](README.md)完成自检和实验。第 10 节提供可直接运行的命令。
+>
+> **版本说明**　笔记中的函数名、概率模型和实验设置沿用早期模块版 `simulation_model.py`。仓库提供的是按 3.1–3.10 顺序执行的单文件版。两版的代码结构有差异，时间单位均为秒。
 
 ## 0. 先理解：这一步与第二步有什么区别？
 
@@ -926,21 +928,29 @@ except ValueError as error:
 
 单机器人、单任务、多个机器人任务队列为空、同时完成事件、错误任务 ID、重复任务、不兼容能力、零波动、高波动、重复种子、优化器跳过。在此之外，可用大量单对采样检查对数正态实际均值与标准差是否接近目标值。
 
-Model 的 `self_test()` 已包含多项核心自检；上述部分补充情形需要你自行添加。上一个版本的运行环境使用 SciPy MILP 后备求解器验证，OR-Tools 分支需要在本地安装后运行测试，不能视为已完成双后端验证。
+旧版的 `self_test()` 对应当前程序的 `--test-only`。当前单文件版已使用 OR-Tools 通过自检和默认实验。SciPy 后备分支未在本次复核中测试。
 
 ---
 
-## 10. 如何实际运行 Model 并结合代码学习
+## 10. 运行第三步程序并结合代码学习
 
-在 VS Code 打开解压后的 Model 文件夹，在 Terminal 输入：
+### 10.1 当前仓库的单文件版
+
+在 VS Code 中打开本程序所在的 `03-virtual-factory-simulation` 文件夹，在该目录下执行以下命令。
 
 ```bash
-python -m pip install -r requirements.txt
-python simulation_model.py --test-only
-python simulation_model.py --robots 2 --tasks 5 --repeats 1 --output learning_run
+python -m pip install matplotlib ortools
+python "Project_A_Step3_第三步完整程序.py" --test-only
+python "Project_A_Step3_第三步完整程序.py" --robots 2 --tasks 5 --repeats 1 --output learning_run
 ```
 
-Windows 若 `python` 不可用可尝试 `py`。教学小程序除甘特图/直方图需要 Matplotlib 外，均使用标准库。
+最后一条命令让 2 台机器人执行 5 个任务。每种方法在每个场景下各运行一次，共 25 条记录。打开 `learning_run/summary.csv` 比较各方法的实际工期。若输出目录已有数据，以终端显示的新目录为准。
+
+要复现[项目示例](example/summary.csv)，直接运行 `python "Project_A_Step3_第三步完整程序.py"`。默认配置为 3 台机器人、8 个任务和 10 轮重复实验，共 250 条记录。
+
+### 10.2 旧版模块导入示例
+
+以下示例用于理解模块和函数，依赖另行提供的旧版 `simulation_model.py`。当前仓库未包含该模块。使用上面的单文件版时，请跳过这段导入练习。
 
 `argparse` 的作用是从命令行读取参数；`if __name__ == "__main__":` 确保直接运行脚本才会启动实验，而导入它时不会自动执行批量实验。这让你能写另一个学习脚本来调用单独函数。
 
