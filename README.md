@@ -29,7 +29,7 @@ In the default experiment, three robots share eight tasks. Each of ten generated
 | 11 | [Comparative research experiments](phase-1/11-comparative-research-experiments/) | Planned |
 | 12 | [UROP research deliverables](phase-1/12-urop-research-deliverables/) | Planned |
 
-## Introductory examples and exhaustive solver
+## Steps 01–02 · Introductory examples and exhaustive solver
 
 | File | What it does |
 | --- | --- |
@@ -57,7 +57,7 @@ python "phase-1/02-traditional-scheduling-and-optimisation/基础优化求解器
 
 See the [V0.2 benchmark notes](docs/v0.2-benchmark.md) for the full enumeration and a second fixture. In that fixture, changing only D's distance to 84 m gives expected makespans of **120 s** for the baseline and **105 s** for the exhaustive optimum.
 
-## Compare five scheduling methods on the same input
+## Step 02 · Compare five methods on a fixed processing-time table
 
 The five scripts below use the same fixed processing-time table for tasks A–D and robots R1–R2. The robots work in parallel, and each robot processes its assigned tasks one at a time. The makespan is the largest sum of processing times assigned to any one robot. The values below are in example time units.
 
@@ -82,10 +82,51 @@ python "phase-1/02-traditional-scheduling-and-optimisation/constraints optimizat
 
 Tested with Python 3.12 and OR-Tools 9.15. Each script prints its task assignment, per-robot workloads and makespan. Exhaustive search and CP-SAT both reach **7** on this example. In their solution, R1 takes B and C (7 time units) and R2 takes A and D (5 time units). CP-SAT also reports its solver status.
 
-## Current scope and next steps
+## Step 03 · Run the stochastic simulator
 
-The examples assume all tasks are available at the start. The capability-aware fixture models one-way travel time and records item count separately from duration. The introductory exhaustive solver enumerates assignments for that fixture. The capability-aware script defines an availability flag, and applying it is a next step. The five-method example uses fixed processing times and allows either robot to take any task.
+[Python source](phase-1/03-virtual-factory-simulation/Project_A_Step3_%E7%AC%AC%E4%B8%89%E6%AD%A5%E5%AE%8C%E6%95%B4%E7%A8%8B%E5%BA%8F.py) · [Bilingual guide](phase-1/03-virtual-factory-simulation/README.md) · [Learning notes in Chinese](phase-1/03-virtual-factory-simulation/Project_A_Step3_Learning_Notes.md)
 
-Step 03 models capability constraints and uncertain durations. All tasks arrive at time zero. Its greedy rule picks the fastest eligible robot for each task, while the Step 02 earliest-finish rule also considers the queue.
+The simulator uses three robots and eight tasks by default. Each robot can only take tasks that match its capabilities. All tasks arrive at time zero. The simulator builds the schedules first, then samples task durations and records the order in which tasks start and finish.
 
-The next milestone is to turn the execution logs into a dataset for task-duration prediction. Availability filtering and an earliest-finish comparison on the capability-aware fixtures remain open extensions.
+**The greedy rule changes between experiments.** Step 02 accounts for work already in each queue. Step 03 picks the eligible robot with the shortest estimated duration for the current task. The two experiments also use different workloads and units, so their makespans cannot be compared directly.
+
+### Run from the repository root
+
+The commands below install the dependencies, run the self-tests and launch the full experiment. The example results were generated with Python 3.14.5, Matplotlib 3.11.2 and OR-Tools 9.15.6755.
+
+```bash
+python -m pip install matplotlib ortools
+python "phase-1/03-virtual-factory-simulation/Project_A_Step3_第三步完整程序.py" --test-only
+python "phase-1/03-virtual-factory-simulation/Project_A_Step3_第三步完整程序.py"
+```
+
+The self-tests include a hand-calculated 30-second schedule. With the default seed of 42, the full experiment evaluates 10 workloads × 5 timing scenarios × 5 methods. Look for **Completed simulations: 250** and the results folder path in the terminal.
+
+### Read the results
+
+The table shows the mean time until the last robot finishes, in seconds. Each value averages 10 workloads. In the final column, timing variability depends on both the robot and the task.
+
+| Method | No timing noise | Variable noise by robot and task |
+| --- | ---: | ---: |
+| Random | 310.10 | 316.84 |
+| Round robin | 259.52 | 261.66 |
+| Greedy, fastest eligible robot | 353.32 | 355.11 |
+| Exhaustive search | 183.22 | 202.52 |
+| OR-Tools CP-SAT | 183.22 | 202.52 |
+
+Both exact methods reached the same mean completion time in these runs. CP-SAT's `OPTIMAL` status applies to the schedule calculated from estimated durations rounded up to hundredths of a second. Actual execution times can still vary.
+
+Open `results_step3` in the directory where you ran the command. The program adds a numeric suffix if the folder already contains results.
+
+| Output | What to look for |
+| --- | --- |
+| [summary.csv](phase-1/03-virtual-factory-simulation/example/summary.csv) | Compare mean and 95th-percentile makespan across all 25 method and scenario combinations. |
+| `run_metrics.csv` | Inspect individual runs, including delay rate and robot utilisation. |
+| `execution_log.csv` and `event_log.csv` | Trace when each robot started and finished a task. |
+| [Example Gantt chart](phase-1/03-virtual-factory-simulation/example/gantt_optimizer.png) | Follow the first CP-SAT run under `medium_hetero` and see which robot finished last. |
+
+## Step 04 · Planned dataset for duration prediction
+
+The next milestone is to build a training dataset from the Step 03 execution logs. Each example will pair information available at assignment time with the duration observed after execution. The observed duration will be the prediction target.
+
+Two scheduling questions remain open for later experiments. How does filtering out unavailable robots change the assignments? How much does the queue-aware rule from Step 02 improve completion time on the same Step 03 workloads?
